@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ffffff">
+<title>XXXX · 用户登录</title>
+<style>
+:root{
+  --page:#FFFFFF;--card:#FFFFFF;--primary:#16A34A;--primary-hover:#15803D;--primary-text:#FFFFFF;
+  --mint:#F0FDF4;--input:#F8FAF9;--border:#E2E8E5;--focus:#22C55E;--ring:rgba(34,197,94,.15);
+  --text:#1F2937;--muted:#6B7280;--placeholder:#9CA3AF;--error:#EF4444;--avatar-bg:#F3F4F6;--avatar-icon:#9CA3AF;
+  --glow:rgba(187,247,208,.48);--soft:rgba(22,163,74,.07);--shadow:0 18px 55px rgba(20,65,43,.075),0 2px 8px rgba(20,65,43,.035);
+  --radius-card:24px;--radius-control:12px;--space-field:18px;--font:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+html[data-theme="dark"]{
+  --page:#0F1512;--card:#19231E;--primary:#22C55E;--primary-hover:#4ADE80;--primary-text:#052E16;
+  --mint:#1D3026;--input:#222F28;--border:#37483E;--focus:#4ADE80;--ring:rgba(74,222,128,.15);
+  --text:#F3F4F6;--muted:#A1AAA5;--placeholder:#75827B;--error:#F87171;--avatar-bg:#303A34;--avatar-icon:#9CA3AF;
+  --glow:rgba(34,197,94,.10);--soft:rgba(34,197,94,.08);--shadow:0 22px 60px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.16);
+}
+*{box-sizing:border-box}
+html{color-scheme:light;background:var(--page);transition:background-color .3s ease}
+html[data-theme="dark"]{color-scheme:dark}
+body{margin:0;min-width:320px;min-height:100vh;position:relative;display:flex;align-items:center;justify-content:center;padding:86px 20px 52px;overflow-x:hidden;color:var(--text);font-family:var(--font);background:var(--page);transition:color .3s ease,background-color .3s ease;-webkit-font-smoothing:antialiased}
+body::before,body::after{content:"";position:fixed;z-index:0;width:520px;height:520px;border-radius:50%;pointer-events:none;filter:blur(12px);background:radial-gradient(circle,var(--glow) 0,transparent 68%);transition:background .3s ease}
+body::before{left:-230px;top:-240px}body::after{right:-250px;bottom:-270px}
+button,input{font:inherit}button{color:inherit}button,a{-webkit-tap-highlight-color:transparent}[hidden]{display:none!important}
+.theme-toggle{position:fixed;z-index:20;top:30px;right:30px;width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--border);border-radius:50%;color:var(--muted);background:var(--card);box-shadow:0 5px 18px rgba(18,72,48,.06);cursor:pointer;transition:background-color .3s,color .3s,border-color .3s,transform .22s,box-shadow .22s}
+.theme-toggle:hover{color:var(--primary);background:var(--mint);transform:scale(1.06);box-shadow:0 8px 22px rgba(18,72,48,.11)}
+.theme-toggle:active{transform:scale(.96)}.theme-toggle svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .3s,opacity .3s}
+.theme-toggle .sun{display:none}.theme-toggle .moon{display:block}html[data-theme="dark"] .theme-toggle .sun{display:block}html[data-theme="dark"] .theme-toggle .moon{display:none}
+.auth-wrap{position:relative;z-index:1;width:min(400px,100%);display:flex;flex-direction:column;align-items:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:22px;color:var(--text);text-decoration:none}
+.brand-mark{width:36px;height:36px;display:grid;place-items:center;border:1px solid color-mix(in srgb,var(--primary) 30%,transparent);border-radius:11px;color:var(--primary);background:var(--mint);transition:background-color .3s,color .3s,border-color .3s}
+.brand-mark svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.brand strong{font-size:20px;font-weight:650;letter-spacing:.08em}
+.auth-card{width:100%;padding:36px 38px 32px;border:1px solid var(--border);border-radius:var(--radius-card);background:var(--card);box-shadow:var(--shadow);transition:background-color .3s ease,border-color .3s ease,box-shadow .3s ease}
+.auth-view{animation:viewIn .26s cubic-bezier(.2,.75,.25,1) both}.auth-head{text-align:center;margin-bottom:24px}.auth-head h1{margin:0;font-size:30px;line-height:1.28;font-weight:600;letter-spacing:-.025em}.auth-head p{min-height:20px;margin:8px 0 0;color:var(--muted);font-size:14px;line-height:1.55}.auth-head strong{color:var(--primary);font-weight:600}
+.avatar-zone{display:flex;flex-direction:column;align-items:center;margin:-4px 0 23px}.avatar{position:relative;width:88px;height:88px;overflow:hidden;border:2px solid color-mix(in srgb,var(--primary) 42%,var(--border));border-radius:50%;background:var(--avatar-bg);box-shadow:0 8px 24px rgba(22,163,74,.13);transition:background-color .3s,border-color .3s,box-shadow .3s}
+.avatar-default,.avatar-photo{position:absolute;inset:0;width:100%;height:100%;display:grid;place-items:center;transition:opacity .2s ease}.avatar-default{color:var(--avatar-icon);background:var(--avatar-bg)}.avatar-default svg{width:43px;height:43px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}.avatar-photo{z-index:1;object-fit:cover;opacity:0}.avatar.has-photo .avatar-photo{opacity:1}.avatar.loading::after{content:"";position:absolute;z-index:2;inset:0;background:linear-gradient(100deg,transparent 25%,rgba(255,255,255,.35) 48%,transparent 72%);animation:shimmer 1s linear infinite}
+.form-stack{display:flex;flex-direction:column;gap:var(--space-field)}
+.field{display:flex;flex-direction:column;gap:6px}.field label{font-size:14px;font-weight:550;color:var(--text)}
+.input-box{position:relative;display:flex;align-items:center}.input-box input{width:100%;height:48px;padding:0 44px;border:1px solid var(--border);border-radius:var(--radius-control);outline:0;color:var(--text);background:var(--input);font-size:15px;transition:border-color .22s,box-shadow .22s,background-color .3s,color .3s}
+.input-box input::placeholder{color:var(--placeholder)}.input-box input:hover{border-color:color-mix(in srgb,var(--focus) 45%,var(--border))}.input-box input:focus{border-color:var(--focus);box-shadow:0 0 0 4px var(--ring);background:var(--card)}
+.input-icon{position:absolute;z-index:2;left:14px;width:19px;height:19px;display:grid;place-items:center;color:var(--placeholder);pointer-events:none;transition:color .22s}.input-icon svg,.eye svg,.back svg,.button-icon{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.input-box:focus-within .input-icon{color:var(--primary)}
+.eye{position:absolute;z-index:3;right:8px;width:34px;height:34px;display:grid;place-items:center;padding:7px;border:0;border-radius:9px;color:var(--placeholder);background:transparent;cursor:pointer;transition:color .2s,background .2s}.eye:hover{color:var(--primary);background:var(--mint)}.eye .closed{display:none}.eye[aria-pressed="true"] .open{display:none}.eye[aria-pressed="true"] .closed{display:block}
+.input-box.invalid input{border-color:var(--error);box-shadow:0 0 0 4px color-mix(in srgb,var(--error) 11%,transparent)}.input-box.invalid .input-icon{color:var(--error)}.field-error{min-height:18px;margin:0;color:var(--error);font-size:12.5px;line-height:18px}.field-error:empty::before{content:"\00a0"}.field.hide-label label{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+.code-row{display:grid;grid-template-columns:6fr 4fr;gap:10px}.code-row .input-box input{padding-left:42px}.code-row .input-icon{left:13px;width:17px;height:17px}.code-button{height:48px;padding:0 8px;border:1px solid color-mix(in srgb,var(--primary) 35%,var(--border));border-radius:var(--radius-control);color:var(--primary);background:var(--mint);font-size:14px;font-weight:600;white-space:nowrap;cursor:pointer;transition:background-color .22s,border-color .22s,color .22s,transform .16s}.code-button:hover:not(:disabled){border-color:var(--primary);background:color-mix(in srgb,var(--primary) 13%,var(--card))}.code-button:active:not(:disabled){transform:scale(.98)}.code-button:disabled{color:var(--placeholder);border-color:var(--border);background:var(--input);cursor:not-allowed}
+.primary-button{position:relative;width:100%;height:48px;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:2px;border:0;border-radius:var(--radius-control);color:var(--primary-text);background:var(--primary);font-size:15px;font-weight:650;letter-spacing:.02em;cursor:pointer;box-shadow:0 8px 20px color-mix(in srgb,var(--primary) 22%,transparent);transition:background-color .22s,transform .16s,box-shadow .22s,opacity .22s}.primary-button:hover:not(:disabled){background:var(--primary-hover);box-shadow:0 10px 24px color-mix(in srgb,var(--primary) 29%,transparent)}.primary-button:active:not(:disabled){transform:scale(.985)}.primary-button:disabled{opacity:.72;cursor:wait;transform:none}.spinner{display:none;width:17px;height:17px;border:2px solid color-mix(in srgb,var(--primary-text) 35%,transparent);border-top-color:var(--primary-text);border-radius:50%;animation:spin .7s linear infinite}.primary-button.loading .spinner{display:block}.primary-button.loading .button-icon{display:none}
+.card-links{display:flex;align-items:center;justify-content:space-between;margin-top:20px}.text-link{padding:2px 0;border:0;color:var(--muted);background:transparent;font-size:14px;text-decoration:none;cursor:pointer;transition:color .2s}.text-link:hover{color:var(--primary)}.text-link.primary{color:var(--primary);font-weight:600}.center-link{display:block;margin:18px auto 0;text-align:center}
+.mask-note{margin:-8px 0 20px;padding:11px 14px;border:1px solid color-mix(in srgb,var(--primary) 22%,var(--border));border-radius:12px;color:var(--muted);background:var(--mint);font-size:13.5px;text-align:center;line-height:1.55}.mask-note strong{color:var(--text);font-weight:600}
+.toast-region{position:fixed;z-index:30;top:30px;left:50%;display:flex;flex-direction:column;align-items:center;gap:10px;transform:translateX(-50%);pointer-events:none}.toast{max-width:min(410px,calc(100vw - 32px));display:flex;align-items:center;gap:9px;padding:11px 16px;border:1px solid var(--border);border-radius:12px;color:var(--text);background:var(--card);box-shadow:0 14px 36px rgba(17,63,42,.14);font-size:14px;line-height:1.5;animation:toastIn .25s both}.toast::before{content:"";width:8px;height:8px;flex:none;border-radius:50%;background:var(--primary)}.toast.error::before{background:var(--error)}.toast.out{animation:toastOut .22s both}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--focus) 45%,transparent);outline-offset:2px}
+@keyframes viewIn{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes shimmer{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes toastIn{from{opacity:0;transform:translateY(-8px) scale(.97)}}@keyframes toastOut{to{opacity:0;transform:translateY(-6px) scale(.97)}}
+@media(max-width:520px){
+  body{padding:76px 16px 36px}.theme-toggle{top:18px;right:18px}.brand{margin-bottom:18px}.auth-card{padding:30px 24px 26px;border-radius:22px}.auth-head h1{font-size:27px}.avatar{width:80px;height:80px}.avatar-default svg{width:39px;height:39px}.input-box input{font-size:16px}.code-row{grid-template-columns:1fr 108px;gap:8px}.card-links{padding:0 2px}
+}
+@media(max-width:350px){.auth-card{padding-left:18px;padding-right:18px}.code-row{grid-template-columns:1fr 96px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="切换至深色模式" title="切换深浅色主题">
+  <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 15.1A8.7 8.7 0 0 1 8.9 3.4 8.7 8.7 0 1 0 20.6 15.1Z"/></svg>
+  <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
+</button>
+<div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>
+
+<main class="auth-wrap">
+  <a class="brand" href="#login" data-view-link="login" aria-label="XXXX 首页">
+    <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21V10M12 13c-5 0-8-2.8-8-7 4.8-.2 8 2.4 8 7Zm0 3c4.8 0 7.8-2.6 8-7-4.7-.2-7.8 2.3-8 7ZM7 21h10"/></svg></span>
+    <strong>XXXX</strong>
+  </a>
+
+  <section class="auth-card" aria-label="用户身份认证">
+    <!-- 登录 -->
+    <article class="auth-view" data-view="login" aria-labelledby="loginTitle">
+      <header class="auth-head"><h1 id="loginTitle">欢迎登录</h1><p>请输入账号和密码继续</p></header>
+      <div class="avatar-zone">
+        <div class="avatar" id="loginAvatar" aria-label="账号头像">
+          <div class="avatar-default" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4.4 3.1-7 7.5-7s6.9 2.6 7.5 7"/></svg></div>
+          <img class="avatar-photo" id="avatarPhoto" alt="用户头像" decoding="async">
+        </div>
+      </div>
+      <form id="loginForm" novalidate>
+        <div class="form-stack">
+          <div class="field"><label for="loginUsername">账号</label><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4.4 3.1-7 7.5-7s6.9 2.6 7.5 7"/></svg></span><input id="loginUsername" name="username" type="text" autocomplete="username" placeholder="请输入账号" maxlength="30" required aria-describedby="loginUsernameError"><p class="field-error" id="loginUsernameError" role="alert"></p></div></div>
+          <div class="field"><label for="loginPassword">密码</label><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg></span><input id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required aria-describedby="loginPasswordError"><button class="eye" type="button" data-eye="loginPassword" aria-label="显示密码" aria-pressed="false"><svg class="open" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="closed" viewBox="0 0 24 24"><path d="m4 4 16 16M9.7 6.3A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.8 3.6M6.2 7.3A16.7 16.7 0 0 0 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.5"/></svg></button><p class="field-error" id="loginPasswordError" role="alert"></p></div></div>
+          <button class="primary-button" type="submit"><span class="spinner" aria-hidden="true"></span><span class="button-label">登录</span></button>
+        </div>
+      </form>
+      <div class="card-links"><button class="text-link" type="button" data-view-link="register">注册账号</button><button class="text-link" type="button" data-view-link="forgot">忘记密码？</button></div>
+    </article>
+
+    <!-- 注册 -->
+    <article class="auth-view" data-view="register" aria-labelledby="registerTitle" hidden>
+      <header class="auth-head"><h1 id="registerTitle">注册账号</h1><p>创建你的账号</p></header>
+      <form id="registerForm" novalidate>
+        <div class="form-stack">
+          <div class="field"><label for="regUsername">账号</label><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4.4 3.1-7 7.5-7s6.9 2.6 7.5 7"/></svg></span><input id="regUsername" name="username" type="text" autocomplete="username" placeholder="请输入账号" maxlength="30" required><p class="field-error" id="regUsernameError" role="alert"></p></div></div>
+          <div class="field"><label for="regPassword">登录密码</label><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg></span><input id="regPassword" name="password" type="password" autocomplete="new-password" placeholder="请设置登录密码" required><button class="eye" type="button" data-eye="regPassword" aria-label="显示密码" aria-pressed="false"><svg class="open" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="closed" viewBox="0 0 24 24"><path d="m4 4 16 16M9.7 6.3A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.8 3.6M6.2 7.3A16.7 16.7 0 0 0 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.5"/></svg></button><p class="field-error" id="regPasswordError" role="alert"></p></div></div>
+          <div class="field"><label for="regContact">手机号或电子邮箱</label><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4.5 6l7.5 6 7.5-6"/></svg></span><input id="regContact" name="contact" type="text" autocomplete="email" placeholder="请输入手机号或电子邮箱" required><p class="field-error" id="regContactError" role="alert"></p></div></div>
+          <div class="field"><label for="regCode">验证码</label><div class="code-row"><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8M8 13h5"/></svg></span><input id="regCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="请输入验证码" maxlength="6" required><p class="field-error" id="regCodeError" role="alert"></p></div><button class="code-button" type="button" data-send-code="register">获取验证码</button></div></div>
+          <button class="primary-button" type="submit"><span class="spinner" aria-hidden="true"></span><span class="button-label">确认注册</span></button>
+        </div>
+      </form>
+      <button class="text-link primary center-link" type="button" data-view-link="login">已有账号？立即登录</button>
+    </article>
+
+    <!-- 忘记密码 -->
+    <article class="auth-view" data-view="forgot" aria-labelledby="forgotTitle" hidden>
+      <header class="auth-head"><h1 id="forgotTitle">忘记密码</h1><p>验证你的身份以重置密码</p></header>
+      <form id="forgotForm" novalidate>
+        <div class="form-stack">
+          <div class="field"><label for="forgotUsername">需要找回密码的账号</label><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4.5 21c.6-4.4 3.1-7 7.5-7s6.9 2.6 7.5 7"/></svg></span><input id="forgotUsername" type="text" autocomplete="username" placeholder="请输入账号" maxlength="30" required><p class="field-error" id="forgotUsernameError" role="alert"></p></div></div>
+          <div class="field"><label for="forgotContact">绑定的手机号或电子邮箱</label><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5h16v13H4zM4.5 6l7.5 6 7.5-6"/></svg></span><input id="forgotContact" type="text" autocomplete="email" placeholder="请输入手机号或电子邮箱" required><p class="field-error" id="forgotContactError" role="alert"></p></div></div>
+          <div class="field"><label for="forgotCode">验证码</label><div class="code-row"><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9h8M8 13h5"/></svg></span><input id="forgotCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="请输入验证码" maxlength="6" required><p class="field-error" id="forgotCodeError" role="alert"></p></div><button class="code-button" type="button" data-send-code="forgot">获取验证码</button></div></div>
+          <button class="primary-button" type="submit"><span class="spinner" aria-hidden="true"></span><span class="button-label">下一步</span></button>
+        </div>
+      </form>
+      <button class="text-link primary center-link" type="button" data-view-link="login">返回登录</button>
+    </article>
+
+    <!-- 重置密码 -->
+    <article class="auth-view" data-view="reset" aria-labelledby="resetTitle" hidden>
+      <header class="auth-head"><h1 id="resetTitle">重置密码</h1><p>请设置一个新的登录密码</p></header>
+      <div class="mask-note">正在找回账号：<strong id="recoveryAccount">—</strong></div>
+      <form id="resetForm" novalidate>
+        <div class="form-stack">
+          <div class="field"><label for="resetPassword">新密码</label><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg></span><input id="resetPassword" type="password" autocomplete="new-password" placeholder="请输入新密码" required><button class="eye" type="button" data-eye="resetPassword" aria-label="显示密码" aria-pressed="false"><svg class="open" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="closed" viewBox="0 0 24 24"><path d="m4 4 16 16M9.7 6.3A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.8 3.6M6.2 7.3A16.7 16.7 0 0 0 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.5"/></svg></button><p class="field-error" id="resetPasswordError" role="alert"></p></div></div>
+          <div class="field"><label for="resetConfirm">确认新密码</label><div class="input-box"><span class="input-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14.5v2.5"/></svg></span><input id="resetConfirm" type="password" autocomplete="new-password" placeholder="请再次输入新密码" required><button class="eye" type="button" data-eye="resetConfirm" aria-label="显示密码" aria-pressed="false"><svg class="open" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><svg class="closed" viewBox="0 0 24 24"><path d="m4 4 16 16M9.7 6.3A9.7 9.7 0 0 1 12 6c6 0 9.5 6 9.5 6a17 17 0 0 1-2.8 3.6M6.2 7.3A16.7 16.7 0 0 0 2.5 12s3.5 6 9.5 6c1.2 0 2.3-.2 3.3-.5"/></svg></button><p class="field-error" id="resetConfirmError" role="alert"></p></div></div>
+          <button class="primary-button" type="submit"><span class="spinner" aria-hidden="true"></span><span class="button-label">确认修改</span></button>
+        </div>
+      </form>
+      <button class="text-link primary center-link" type="button" data-view-link="login">返回登录</button>
+    </article>
+  </section>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+  const views=$$('.auth-view'), emailRe=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/, phoneRe=/^1[3-9]\d{9}$/;
+  const timers=new WeakMap(), state={resetToken:"",recoveryUsername:"",recoveryContact:"",requestSeq:0,avatarAbort:null,avatarTimer:0,avatarUrl:""};
+  const API_BASE=window.AUTH_API_BASE||"/api", HOME_URL=window.AUTH_HOME_URL||"./home.html";
+
+  // 主题：首次访问默认浅色；只保存主题偏好，不保存任何密码。
+  const root=document.documentElement, themeButton=$("#themeToggle");
+  const applyTheme=theme=>{root.dataset.theme=theme;themeButton.setAttribute("aria-label",theme==="dark"?"切换至浅色模式":"切换至深色模式");document.querySelector('meta[name="theme-color"]').content=theme==="dark"?"#0F1512":"#FFFFFF"};
+  const savedTheme=localStorage.getItem("auth-theme");applyTheme(savedTheme==="dark"?"dark":"light");
+  themeButton.addEventListener("click",()=>{const next=root.dataset.theme==="dark"?"light":"dark";applyTheme(next);localStorage.setItem("auth-theme",next)});
+
+  const toast=(message,type="success")=>{const item=document.createElement("div");item.className=`toast ${type==="error"?"error":""}`;item.setAttribute("role","status");item.textContent=message;$("#toastRegion").appendChild(item);setTimeout(()=>item.classList.add("out"),3200);setTimeout(()=>item.remove(),3500)};
+  const setError=(input,message)=>{const box=input.closest(".input-box"),out=document.getElementById(input.id+"Error");box?.classList.toggle("invalid",Boolean(message));input.setAttribute("aria-invalid",message?"true":"false");if(out)out.textContent=message||"";return !message};
+  const clearError=input=>{input.closest(".input-box")?.classList.remove("invalid");input.setAttribute("aria-invalid","false");const out=document.getElementById(input.id+"Error");if(out)out.textContent=""};
+  const validateRequired=(input,message)=>setError(input,input.value.trim()?message:"");
+  const validateUsername=input=>{const v=input.value.trim();if(!v)return setError(input,"请输入账号");if(v.length<3)return setError(input,"账号至少需要 3 个字符");if(!/^[A-Za-z0-9_\u4e00-\u9fa5]+$/.test(v))return setError(input,"账号仅支持中文、字母、数字和下划线");return setError(input,"")};
+  const validatePassword=(input,empty="请输入密码")=>{const v=input.value;if(!v)return setError(input,empty);if(v.length<6)return setError(input,"密码至少需要 6 位字符");return setError(input,"")};
+  const validateContact=input=>{const v=input.value.trim();if(!v)return setError(input,"请输入手机号或电子邮箱");if(!emailRe.test(v)&&!phoneRe.test(v))return setError(input,"请输入正确的手机号或电子邮箱");return setError(input,"")};
+  const validateCode=input=>{const v=input.value.trim();if(!v)return setError(input,"请输入验证码");if(!/^\d{6}$/.test(v))return setError(input,"验证码应为 6 位数字");return setError(input,"")};
+  const maskContact=value=>phoneRe.test(value)?value.replace(/^(\d{3})\d{4}(\d{4})$/,"$1****$2"):value.replace(/^(.{2}).*(@.*)$/,"$1***$2");
+  const setLoading=(form,loading)=>{const button=$(".primary-button",form),label=$(".button-label",button);button.disabled=loading;button.classList.toggle("loading",loading);if(!button.dataset.label)button.dataset.label=label.textContent;label.textContent=loading?"请稍候…":button.dataset.label};
+
+  const showView=(name,updateHash=true)=>{const target=views.find(view=>view.dataset.view===name);if(!target)return;views.forEach(view=>{view.hidden=view!==target;if(!view.hidden){view.style.animation="none";void view.offsetWidth;view.style.animation=""}});document.title=`XXXX · ${$("h1",target).textContent}`;if(updateHash)history.replaceState(null,"","#"+name);window.scrollTo({top:0,behavior:"smooth"});setTimeout(()=>$("input:not([type=hidden])",target)?.focus({preventScroll:true}),80)};
+  $$("[data-view-link]").forEach(button=>button.addEventListener("click",event=>{event.preventDefault();showView(button.dataset.viewLink)}));
+  const initialView=location.hash.slice(1);showView(["login","register","forgot","reset"].includes(initialView)?initialView:"login",false);
+  window.addEventListener("hashchange",()=>{const name=location.hash.slice(1);if(["login","register","forgot","reset"].includes(name))showView(name,false)});
+
+  // 密码显示与隐藏
+  $$("[data-eye]").forEach(button=>button.addEventListener("click",()=>{const input=document.getElementById(button.dataset.eye),show=input.type==="password";input.type=show?"text":"password";button.setAttribute("aria-pressed",String(show));button.setAttribute("aria-label",show?"隐藏密码":"显示密码");input.focus({preventScroll:true})}));
+
+  // 统一 API 请求模块；身份凭证由后端通过 HttpOnly Cookie 管理。
+  async function api(path,options={}){
+    const response=await fetch(API_BASE+path,{method:options.method||"GET",headers:{"Content-Type":"application/json",...(options.headers||{})},body:options.body?JSON.stringify(options.body):undefined,credentials:"include",signal:options.signal});
+    let payload=null;try{payload=await response.json()}catch{}
+    if(!response.ok||!payload||payload.code!==200){const error=new Error(payload?.message||"服务暂时不可用，请稍后重试");error.status=response.status;throw error}
+    return payload.data;
+  }
+
+  // 动态头像：每次输入立即清空旧头像；300ms 防抖；AbortController + 请求序号防止竞态。
+  const usernameInput=$("#loginUsername"),avatar=$("#loginAvatar"),avatarPhoto=$("#avatarPhoto");
+  function resetAvatar(){state.requestSeq++;clearTimeout(state.avatarTimer);state.avatarAbort?.abort();state.avatarAbort=null;state.avatarUrl="";avatar.classList.remove("has-photo","loading");avatarPhoto.removeAttribute("src")}
+  $('#avatarPhoto').addEventListener("load",()=>{avatar.classList.remove("loading");avatar.classList.add("has-photo")});
+  $('#avatarPhoto').addEventListener("error",()=>{avatar.classList.remove("loading","has-photo");avatarPhoto.removeAttribute("src")});
+  usernameInput.addEventListener("input",()=>{
+    resetAvatar();clearError(usernameInput);
+    const username=usernameInput.value;
+    if(!username.trim())return;
+    const requestId=state.requestSeq;
+    state.avatarTimer=setTimeout(async()=>{
+      const controller=new AbortController();state.avatarAbort=controller;avatar.classList.add("loading");
+      try{
+        const data=await api("/user/avatar/lookup",{method:"POST",body:{username},signal:controller.signal});
+        if(requestId!==state.requestSeq||usernameInput.value!==username||!data?.avatar)return;
+        state.avatarUrl=new URL(data.avatar,location.origin).href;avatarPhoto.src=state.avatarUrl;
+      }catch(error){
+        if(error.name!=="AbortError"&&requestId===state.requestSeq)avatar.classList.remove("loading","has-photo");
+      }
+    },300);
+  });
+
+  // 验证码 + 60 秒倒计时
+  $$("[data-send-code]").forEach(button=>button.addEventListener("click",async()=>{
+    const mode=button.dataset.sendCode, username=mode==="register"?$("#regUsername"):$("#forgotUsername"), contact=mode==="register"?$("#regContact"):$("#forgotContact");
+    const valid=[validateUsername(username),validateContact(contact)].every(Boolean);if(!valid){(username.closest(".input-box").classList.contains("invalid")?username:contact).focus();return}
+    let remaining=60;button.disabled=true;button.textContent=`${remaining}s 后重发`;
+    clearInterval(timers.get(button));const timer=setInterval(()=>{remaining--;if(remaining<=0){clearInterval(timer);button.disabled=false;button.textContent="获取验证码"}else button.textContent=`${remaining}s 后重发`},1000);timers.set(button,timer);
+    try{await api("/auth/send-code",{method:"POST",body:{purpose:mode,username:username.value.trim(),contact:contact.value.trim()}});toast("验证码已发送，有效期 5 分钟")}
+    catch(error){clearInterval(timer);button.disabled=false;button.textContent="获取验证码";toast(error.message,"error")}
+  }));
+
+  // 登录
+  $("#loginForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,username=usernameInput,password=$("#loginPassword");
+    if(![validateUsername(username),validatePassword(password)].every(Boolean)){(username.closest(".input-box").classList.contains("invalid")?username:password).focus();return}
+    setLoading(form,true);
+    try{await api("/auth/login",{method:"POST",body:{username:username.value.trim(),password:password.value}});toast("登录成功，正在进入系统主页");setTimeout(()=>location.assign(HOME_URL),550)}
+    catch(error){setError(password,error.message);password.focus({preventScroll:true});setLoading(form,false)}
+  });
+
+  // 注册
+  $("#registerForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,username=$("#regUsername"),password=$("#regPassword"),contact=$("#regContact"),code=$("#regCode");
+    const valid=[validateUsername(username),validatePassword(password,"请设置登录密码"),validateContact(contact),validateCode(code)].every(Boolean);
+    if(!valid){($(".input-box.invalid input",form)||username).focus();return}
+    setLoading(form,true);
+    try{await api("/auth/register",{method:"POST",body:{username:username.value.trim(),password:password.value,email:emailRe.test(contact.value.trim())?contact.value.trim():null,phone:phoneRe.test(contact.value.trim())?contact.value.trim():null,code:code.value.trim()}});form.reset();$$(".input-box",form).forEach(box=>box.classList.remove("invalid"));toast("注册成功，请使用新账号登录");setTimeout(()=>{showView("login");$("#loginUsername").value=username.value.trim()},650)}
+    catch(error){setError(code,error.message);code.focus({preventScroll:true});setLoading(form,false)}
+  });
+
+  // 忘记密码：验证通过后由后端签发一次性、短时有效的重置凭证。
+  $("#forgotForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,username=$("#forgotUsername"),contact=$("#forgotContact"),code=$("#forgotCode");
+    const valid=[validateUsername(username),validateContact(contact),validateCode(code)].every(Boolean);if(!valid){($(".input-box.invalid input",form)||username).focus();return}
+    setLoading(form,true);
+    try{
+      const data=await api("/auth/verify-code",{method:"POST",body:{username:username.value.trim(),contact:contact.value.trim(),code:code.value.trim(),purpose:"forgot"}});
+      if(!data?.resetToken)throw new Error("重置凭证无效，请重新验证");
+      state.resetToken=data.resetToken;state.recoveryUsername=username.value.trim();state.recoveryContact=contact.value.trim();$("#recoveryAccount").textContent=`${state.recoveryUsername}（${maskContact(state.recoveryContact)}）`;showView("reset");
+    }catch(error){setError(code,error.message);code.focus({preventScroll:true});setLoading(form,false)}
+  });
+
+  // 重置密码
+  $("#resetForm").addEventListener("submit",async event=>{
+    event.preventDefault();const form=event.currentTarget,password=$("#resetPassword"),confirm=$("#resetConfirm");
+    const valid=[validatePassword(password,"请输入新密码"),setError(confirm,!confirm.value?"请再次输入新密码":confirm.value===password.value?"":"两次输入的密码不一致")].every(Boolean);if(!valid){(password.closest(".input-box").classList.contains("invalid")?password:confirm).focus();return}
+    if(!state.resetToken){toast("重置凭证已失效，请重新验证身份","error");showView("forgot");return}
+    setLoading(form,true);
+    try{await api("/auth/reset-password",{method:"POST",body:{resetToken:state.resetToken,newPassword:password.value}});state.resetToken="";form.reset();$$(".input-box",form).forEach(box=>box.classList.remove("invalid"));toast("密码修改成功，即将返回登录页");setTimeout(()=>{showView("login");$("#loginPassword").value="";$("#loginUsername").value=state.recoveryUsername;$("#loginPassword").focus()},900)}
+    catch(error){setLoading(form,false);toast(error.message,"error")}
+  });
+
+  // 输入时即时清除或更新错误提示
+  const liveRules={loginUsername:input=>input.value?validateUsername(input):clearError(input),regUsername:input=>input.value?validateUsername(input):clearError(input),forgotUsername:input=>input.value?validateUsername(input):clearError(input),loginPassword:input=>input.value?validatePassword(input):clearError(input),regPassword:input=>input.value?validatePassword(input):clearError(input),resetPassword:input=>input.value?validatePassword(input):clearError(input),regContact:input=>input.value?validateContact(input):clearError(input),forgotContact:input=>input.value?validateContact(input):clearError(input),regCode:input=>input.value?validateCode(input):clearError(input),forgotCode:input=>input.value?validateCode(input):clearError(input),resetConfirm:input=>{if(!input.value)return clearError(input);return setError(input,input.value===$("#resetPassword").value?"":"两次输入的密码不一致")}};
+  Object.entries(liveRules).forEach(([id,rule])=>{const input=document.getElementById(id);input.addEventListener("input",()=>{if(input.inputMode==="numeric")input.value=input.value.replace(/\D/g,"").slice(0,6);rule(input)});input.addEventListener("blur",()=>{if(input.value||input.required)rule(input)})});
+})();
+</script>
+</body>
+</html>
